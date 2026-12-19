@@ -4,12 +4,14 @@
 Reads data/holdings.json and data/plan.json, prices every holding from free public
 sources (Yahoo Finance chart API for NSE/BSE/US/crypto/FX, mfapi.in for AMFI NAVs),
 appends a snapshot to data/history.csv, writes data/latest.json and dashboard.html,
-and (on macOS) shows a notification. No broker login, no trading access, no server.
+and shows a desktop notification. No broker login, no trading access, no server.
 
 Usage:
   python3 tracker.py               refresh with your data in ./data
   python3 tracker.py --no-notify   same, without the macOS notification
   python3 tracker.py --demo        render the sample person from ./examples into ./demo
+  python3 tracker.py --open        refresh, then open the dashboard in your default browser
+Works on macOS, Windows and Linux (Python 3.9+, standard library only).
 """
 import csv
 import datetime as dt
@@ -19,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -202,7 +205,7 @@ def cash_balance(c, today):
 
 def load_previous_prices(paths):
     if paths.latest.exists():
-        return {r["key"]: r for r in json.loads(paths.latest.read_text())["rows"]}
+        return {r["key"]: r for r in json.loads(paths.latest.read_text(encoding="utf-8"))["rows"]}
     return {}
 
 
@@ -439,11 +442,11 @@ def append_history(paths, today, s, extra):
     paths.history.parent.mkdir(parents=True, exist_ok=True)
     rows = []
     if paths.history.exists():
-        rows = [r for r in csv.DictReader(paths.history.open()) if r["date"] != today]
+        rows = [r for r in csv.DictReader(paths.history.open(encoding="utf-8")) if r["date"] != today]
     rows.append(dict(date=today, total=round(s["total"]), day_change=round(s["day_change"]),
                      pnl=round(s["pnl"]), **{k: round(v) for k, v in extra.items()},
                      **{k: round(v["value"]) for k, v in s["classes"].items()}))
-    with paths.history.open("w", newline="") as f:
+    with paths.history.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=HISTORY_KEYS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
@@ -451,21 +454,34 @@ def append_history(paths, today, s, extra):
 
 
 def notify(title, msg):
-    if sys.platform != "darwin" or not shutil.which("osascript"):
-        return
-    # pass text as argv so ₹ and quotes need no AppleScript escaping
-    script = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run"
-    subprocess.run(["osascript", "-e", script, title, msg], check=False)
+    """Desktop notification on macOS (osascript), Linux (notify-send) and Windows (PowerShell toast)."""
+    if sys.platform == "darwin" and shutil.which("osascript"):
+        # pass text as argv so ₹ and quotes need no AppleScript escaping
+        script = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run"
+        subprocess.run(["osascript", "-e", script, title, msg], check=False)
+    elif sys.platform.startswith("linux") and shutil.which("notify-send"):
+        subprocess.run(["notify-send", title, msg], check=False)
+    elif sys.platform == "win32" and shutil.which("powershell"):
+        ps = ("$t=[Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime];"
+              "$x=$t::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+              "$n=$x.GetElementsByTagName('text');$n.Item(0).InnerText=$env:MD_TITLE;$n.Item(1).InnerText=$env:MD_MSG;"
+              "$t::CreateToastNotifier('money-dashboard').Show([Windows.UI.Notifications.ToastNotification]::new($x))")
+        env = dict(os.environ, MD_TITLE=title, MD_MSG=msg)
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=False, env=env,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def main(argv):
+    for stream in (sys.stdout, sys.stderr):  # a cp1252 log on Windows must not crash on ₹
+        if stream is not None and hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     demo = "--demo" in argv
     paths = Paths(demo)
     if not paths.holdings.exists():
         print(f"No {paths.holdings}. Run scripts/setup.sh, or try: python3 tracker.py --demo")
         return 1
-    h = json.loads(paths.holdings.read_text())
-    plan = json.loads(paths.plan.read_text()) if paths.plan.exists() else {}
+    h = json.loads(paths.holdings.read_text(encoding="utf-8"))
+    plan = json.loads(paths.plan.read_text(encoding="utf-8")) if paths.plan.exists() else {}
     now = dt.datetime.now()
     today = now.date().isoformat()
 
@@ -483,12 +499,12 @@ def main(argv):
     paths.latest.write_text(json.dumps(dict(date=today, usdinr=fx, summary=s, worth=worth,
                                             loans=[{k: v for k, v in l.items() if not k.endswith("path")} for l in loans],
                                             rows=rows, errors=errors),
-                                       indent=1, default=str))
+                                       indent=1, default=str), encoding="utf-8")
     paths.dashboard.write_text(render(
         h=h, plan=plan, rows=rows, s=s, history=history, errors=errors,
-        updated=now.strftime("%-d %b %Y, %-I:%M %p"), sync_due=sync_due, items=items,
+        updated=f"{now.day} {now:%b %Y}, {now.hour % 12 or 12}:{now:%M %p}", sync_due=sync_due, items=items,
         ef=emergency_fund(plan, rows), big_move_pct=BIG_MOVE_PCT, loans=loans, worth=worth,
-        demo=demo))
+        demo=demo), encoding="utf-8")
 
     msg = f"{inr(s['total'])} · day {inr(s['day_change'], True)} ({s['day_pct']:+.1f}%)"
     extra = []
@@ -502,6 +518,8 @@ def main(argv):
         notify("Money", msg + (" · " + ", ".join(extra) if extra else ""))
     print(today, msg, *errors, sep="\n")
     print(f"Dashboard: {paths.dashboard}")
+    if "--open" in argv:
+        webbrowser.open(paths.dashboard.resolve().as_uri())
     return 0
 
 

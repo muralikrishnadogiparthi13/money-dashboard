@@ -42,4 +42,5 @@ Ask before guessing a quantity, a cost basis, or which account a screenshot belo
   loan model and payoff projection, suggestions from `plan.json`, history, notification.
 - `render.py`: the HTML page; one 12-column grid, colour only on data, light and dark.
 - `tests/test_core.py`: offline tests. Run `python3 -m unittest discover -s tests`.
-- `scripts/`: setup, uninstall, privacy check.
+- `scripts/`: `setup.sh` (macOS, Linux), `setup.ps1` (Windows), uninstall scripts, privacy check.
+- Keep it cross-platform: no `%-d`-style strftime flags, always `encoding="utf-8"` on file I/O, `pathlib` paths.

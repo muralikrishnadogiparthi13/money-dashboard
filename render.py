@@ -49,8 +49,10 @@ def esc(s):
     return html.escape(str(s))
 
 
-def nice_date(iso, fmt="%-d %b %Y"):
-    return dt.date.fromisoformat(iso).strftime(fmt)
+def nice_date(iso, fmt=None):
+    """'15 Oct 2026' by default; fmt is a strftime pattern without platform-specific flags."""
+    d = dt.date.fromisoformat(iso)
+    return d.strftime(fmt) if fmt else f"{d.day} {d:%b %Y}"
 
 
 def delta(x, pct=None):

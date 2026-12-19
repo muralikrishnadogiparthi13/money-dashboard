@@ -1,5 +1,6 @@
 #!/bin/bash
-# Set up money-dashboard: your private data folder, a daily refresh and a desktop app (macOS).
+# Set up money-dashboard on macOS or Linux: your private data folder, a daily refresh and a desktop launcher.
+# Windows: run scripts\setup.ps1 instead.
 # Safe to run again; it never overwrites your data.
 #   MONEY_HOUR=7 MONEY_MINUTE=0    time of the daily refresh (default 07:00)
 #   MONEY_BROWSER="Safari"         app that opens the dashboard (default: your default browser)
@@ -22,8 +23,32 @@ if [ -d .git ]; then
   echo "Installed the privacy pre-commit check."
 fi
 
+if [ "$(uname)" = "Linux" ]; then
+  # Daily refresh with cron, and a launcher in the app menu and on the Desktop.
+  LINE="${MONEY_MINUTE:-0} ${MONEY_HOUR:-7} * * * cd \"$ROOT\" && \"$PY\" tracker.py >> logs/daily.log 2>&1 # money-dashboard"
+  { { crontab -l 2>/dev/null || true; } | { grep -v '# money-dashboard' || true; }; echo "$LINE"; } | crontab -
+  echo "Daily refresh at ${MONEY_HOUR:-7}:$(printf %02d "${MONEY_MINUTE:-0}") via cron."
+  DESK="[Desktop Entry]
+Type=Application
+Name=Money
+Comment=Refresh prices and open your money dashboard
+Exec=\"$PY\" \"$ROOT/tracker.py\" --no-notify --open
+Path=$ROOT
+Icon=$ROOT/docs/icon.png
+Terminal=false
+Categories=Office;Finance;"
+  mkdir -p "$HOME/.local/share/applications"
+  printf '%s\n' "$DESK" > "$HOME/.local/share/applications/money-dashboard.desktop"
+  if [ -d "$HOME/Desktop" ]; then
+    printf '%s\n' "$DESK" > "$HOME/Desktop/money-dashboard.desktop"
+    chmod +x "$HOME/Desktop/money-dashboard.desktop"
+  fi
+  echo "Added a Money launcher to your app menu and Desktop."
+  "$PY" tracker.py --no-notify >/dev/null && echo "First refresh done. Open Money, or: $PY tracker.py --open"
+  exit 0
+fi
 if [ "$(uname)" != "Darwin" ]; then
-  echo "Not macOS: skipping the daily job and desktop app. Run '$PY tracker.py' from cron instead."
+  echo "Unsupported system for this script. On Windows run: powershell -ExecutionPolicy Bypass -File scripts\\setup.ps1"
   exit 0
 fi
 

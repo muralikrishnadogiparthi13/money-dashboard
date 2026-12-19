@@ -1,6 +1,6 @@
 # money-dashboard
 
-A private net-worth dashboard for Indian investors that lives on your Mac.
+A private net-worth dashboard for Indian investors that lives on your computer: macOS, Windows or Linux.
 
 Stocks, mutual funds, US stocks, crypto, cash, property and loans on one page,
 priced every morning from free public sources. No broker login, no trading
@@ -26,19 +26,26 @@ dates, so you only update the data when something changes.
 
 ## Quick start
 
-Requires macOS and Python 3.9+ (standard library only, nothing to install).
+Requires Python 3.9+ (standard library only, nothing to install) and git.
 
 ```bash
 git clone <this repo> money-dashboard
 cd money-dashboard
-python3 tracker.py --demo      # see the sample person in demo/dashboard.html
-scripts/setup.sh               # your own data folder, a daily 7:00 refresh, Money.app on the Desktop
+python3 tracker.py --demo --open   # see the sample person
 ```
 
-Then replace the sample values in `data/holdings.json` and `data/plan.json` with yours,
-and open **Money.app**. Each click refreshes prices and opens the dashboard.
+Then set up your own copy:
 
-On Linux, run `python3 tracker.py` from cron and open `dashboard.html`.
+| System | Command | You get |
+|---|---|---|
+| macOS | `scripts/setup.sh` | daily 7:00 refresh (launchd), **Money.app** on the Desktop |
+| Linux | `scripts/setup.sh` | daily 7:00 refresh (cron), **Money** launcher in the app menu and on the Desktop |
+| Windows | `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` | daily 7:00 refresh (Task Scheduler), **Money** shortcut on the Desktop |
+
+On Windows use `python` (or `py`) where this README says `python3`.
+
+Replace the sample values in `data/holdings.json` and `data/plan.json` with yours, then open
+**Money**. Each click refreshes prices and opens the dashboard in your browser.
 
 ## Keep it up to date with a coding agent
 
@@ -55,7 +62,7 @@ values, and the privacy rules. You review the change; nothing leaves your machin
 - Everything you enter lives in `data/`, which is in `.gitignore`.
 - The only network calls are price lookups: ticker symbols to Yahoo Finance and scheme
   codes to mfapi.in. No amounts, names or account details are ever sent.
-- `scripts/setup.sh` installs a pre-commit check (`scripts/check-private.sh`) that refuses
+- Setup installs a pre-commit check (`scripts/check-private.sh`) that refuses
   to commit data files, and also refuses any text matching your own list of private
   strings in `.private-patterns` (names, emails, account numbers, exact amounts).
   Fill that file in if you fork or publish your copy.
@@ -76,11 +83,13 @@ for BSE, `AAPL` for US.
 
 ```bash
 python3 tracker.py                    # refresh your dashboard
-python3 tracker.py --no-notify        # same, without the macOS notification
+python3 tracker.py --no-notify        # same, without the desktop notification
 python3 tracker.py --demo             # render the sample person
+python3 tracker.py --open             # refresh and open the dashboard in your browser
 python3 -m unittest discover -s tests # offline tests for the money maths
 scripts/check-private.sh --all        # scan the whole tree for private data
-scripts/uninstall.sh                  # remove the daily job and Money.app (keeps data/)
+scripts/uninstall.sh                  # macOS/Linux: remove the daily job and launcher (keeps data/)
+scripts\uninstall.ps1                 # Windows: same
 ```
 
 ## Limits
