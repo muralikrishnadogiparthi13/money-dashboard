@@ -1,0 +1,140 @@
+{
+  "notes": "Sample data for a made-up person. Replace everything in data/holdings.json with your own.",
+  "as_of": "2026-10-15",
+  "mf_as_of": "2026-10-15",
+  "stocks": [
+    {
+      "name": "Infosys (inherited)",
+      "symbol": "INFY.NS",
+      "qty": 400,
+      "invested_inr": 380000,
+      "note": "Inherited shares: cost is the original owner's cost."
+    },
+    {
+      "name": "Nippon India ETF Gold BeES",
+      "symbol": "GOLDBEES.NS",
+      "qty": 900,
+      "invested_inr": 78000
+    },
+    {
+      "name": "ICICI Bank",
+      "symbol": "ICICIBANK.NS",
+      "qty": 30,
+      "invested_inr": 41000
+    },
+    {
+      "name": "ITC",
+      "symbol": "ITC.NS",
+      "qty": 120,
+      "invested_inr": 52000
+    },
+    {
+      "name": "Vodafone Idea",
+      "symbol": "IDEA.NS",
+      "qty": 2500,
+      "invested_inr": 36000
+    }
+  ],
+  "stock_sips": [
+    {
+      "symbol": "GOLDBEES.NS",
+      "qty": 20,
+      "day": 12
+    }
+  ],
+  "mutual_funds": [
+    {
+      "name": "Navi Nifty 50 Index",
+      "scheme_code": 149039,
+      "units": 42000,
+      "invested_inr": 520000
+    },
+    {
+      "name": "Nippon India Small Cap",
+      "scheme_code": 118778,
+      "units": 900,
+      "invested_inr": 140000
+    },
+    {
+      "name": "Mirae Asset ELSS Tax Saver",
+      "scheme_code": 135781,
+      "units": 1800,
+      "invested_inr": 75000
+    },
+    {
+      "name": "Tata Arbitrage",
+      "scheme_code": 145724,
+      "units": 6000,
+      "invested_inr": 82000
+    }
+  ],
+  "sips": [
+    {
+      "scheme_code": 149039,
+      "amount": 12000,
+      "day": 7
+    },
+    {
+      "scheme_code": 118778,
+      "amount": 3000,
+      "day": 7
+    },
+    {
+      "scheme_code": 145724,
+      "amount": 8000,
+      "day": 25
+    }
+  ],
+  "us_stocks": [
+    {
+      "name": "Apple",
+      "symbol": "AAPL",
+      "qty": 3,
+      "invested_usd": 560
+    },
+    {
+      "name": "Alphabet",
+      "symbol": "GOOGL",
+      "qty": 2,
+      "invested_usd": 330
+    }
+  ],
+  "crypto": [],
+  "cash": [
+    {
+      "name": "Savings account",
+      "key": "CASH-SAVINGS",
+      "balance_inr": 95000,
+      "as_of": "2026-10-15",
+      "rate_pct": 2.75,
+      "monthly_add_inr": 12000,
+      "add_day": 3,
+      "access": "Instant",
+      "note": "Rainy-day money. Interest here is an estimate."
+    }
+  ],
+  "property": [
+    {
+      "name": "Flat",
+      "key": "PROPERTY-1",
+      "value_inr": 15000000,
+      "basis": "Sample estimate. Use a conservative figure for your own."
+    }
+  ],
+  "loans": [
+    {
+      "name": "Home loan",
+      "key": "LOAN-1",
+      "outstanding_inr": 6200000,
+      "as_of": "2026-10-31",
+      "rate_pct": 8.4,
+      "rate_type": "fixed",
+      "payment_inr": 70000,
+      "payment_day": 4,
+      "interest_day": 12,
+      "emi_inr": 56000,
+      "prepay_test_inr": 200000,
+      "note": "Sample loan: payment on the 4th, interest debited on the 12th."
+    }
+  ]
+}

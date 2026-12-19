@@ -1,0 +1,4 @@
+# One pattern per line, matched case-insensitively as plain text.
+# List anything that identifies you: your name, emails, phone, PAN, account and folio numbers,
+# employee ID, city or street, employer, and exact amounts from your own holdings.
+# This file (.private-patterns) is in .gitignore and never leaves your machine.

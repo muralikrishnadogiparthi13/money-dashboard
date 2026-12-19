@@ -1,0 +1,13 @@
+# Personal data: never commit
+data/
+demo/
+logs/
+dashboard.html
+.private-patterns
+*.app/
+
+# Tooling
+__pycache__/
+*.pyc
+.DS_Store
+.taste-skill/

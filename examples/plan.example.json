@@ -1,0 +1,58 @@
+{
+  "notes": "Rules behind the Next steps section. Sample values; write your own.",
+  "focus": {
+    "symbol": "INFY.NS",
+    "label": "Largest stock"
+  },
+  "emergency_fund": {
+    "label": "Target set in plan.json",
+    "target_inr": 400000,
+    "keys": [
+      "CASH-SAVINGS",
+      "MF145724"
+    ],
+    "monthly_inr": 20000,
+    "instant_cap_inr": 250000
+  },
+  "theme_limit_pct": 30,
+  "theme_base": "excluding the largest stock",
+  "themes": {
+    "Gold": [
+      "GOLDBEES.NS"
+    ],
+    "Telecom and banks": [
+      "ICICIBANK.NS",
+      "IDEA.NS"
+    ]
+  },
+  "tax_loss_candidates": [
+    "IDEA.NS"
+  ],
+  "deadlines": [
+    {
+      "due": "2027-01-10",
+      "from": "2026-12-10",
+      "text": "Health insurance renews on 10 Jan: compare two quotes first."
+    },
+    {
+      "due": "2027-03-15",
+      "from": "2027-02-25",
+      "text": "Last advance tax instalment, if you have income outside salary."
+    },
+    {
+      "due": "2027-03-31",
+      "from": "2027-03-05",
+      "text": "Financial year ends 31 Mar: review gains and losses for tax."
+    }
+  ],
+  "open_items": [
+    "Add a nominee to the demat account.",
+    "Write down where every account and policy lives, for family."
+  ],
+  "standing_rules": [
+    "Insurance before investments: health and term cover come first.",
+    "Rebalance once a year if equity drifts more than 10 points from target.",
+    "Keep the rainy-day money out of anything that can fall in value.",
+    "Review this plan every quarter."
+  ]
+}
